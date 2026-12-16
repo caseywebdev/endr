@@ -1,36 +1,35 @@
 {
   "name": "endr",
-  "type": "module",
   "version": "0.3.7",
-  "author": "Casey Foster <c@sey.me>",
   "license": "MIT",
+  "author": "Casey Foster <c@sey.me>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/caseywebdev/endr.git"
   },
+  "files": [
+    "/dist"
+  ],
+  "type": "module",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./src/index.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./jsx-dev-runtime": {
-      "types": "./types/jsx.d.ts",
-      "default": "./src/index.js"
+      "types": "./dist/jsx.d.ts",
+      "default": "./dist/index.js"
     },
     "./jsx-runtime": {
-      "types": "./types/jsx.d.ts",
-      "default": "./src/index.js"
+      "types": "./dist/jsx.d.ts",
+      "default": "./dist/index.js"
     }
   },
   "devDependencies": {
     "esbuild": "0.28",
-    "eslint": "10",
-    "eslint-config-coderiety": "2",
+    "oxfmt": "0.83",
+    "oxlint": "1",
     "puppeteer": "25",
-    "typescript": "6"
-  },
-  "files": [
-    "/src",
-    "/types"
-  ]
+    "typescript": "7"
+  }
 }

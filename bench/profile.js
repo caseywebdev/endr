@@ -11,17 +11,22 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { transformSync } from 'esbuild';
 import { launch } from 'puppeteer';
 
 const { console, URL, window } = globalThis;
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
-const baseSource = execSync('git show HEAD:src/index.js', { cwd: root });
-const basePath = join(root, 'bench/endr-head.js');
+const baseSource = execSync('git show HEAD:src/index.ts', { cwd: root });
+const basePath = join(root, 'bench/endr-head.ts');
 await writeFile(basePath, baseSource);
 
-const types = { '.js': 'text/javascript', '.html': 'text/html' };
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.ts': 'text/javascript'
+};
 const server = createServer(async (req, res) => {
   try {
     const file = normalize(join(root, (req.url ?? '/').split('?')[0]));
@@ -33,7 +38,11 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       'content-type': types[extname(file)] ?? 'text/plain'
     });
-    res.end(body);
+    res.end(
+      extname(file) === '.ts'
+        ? Buffer.from(transformSync(body, { loader: 'ts' }).code)
+        : body
+    );
   } catch {
     res.writeHead(404).end('not found');
   }
@@ -62,7 +71,7 @@ try {
   for (const node of profile.nodes) {
     const { functionName, url } = node.callFrame;
     if (!functionName) continue;
-    const key = url.includes('src/index.js')
+    const key = url.includes('src/index.ts')
       ? `${functionName} [endr]`
       : functionName;
     byName.set(key, (byName.get(key) ?? 0) + node.hitCount);

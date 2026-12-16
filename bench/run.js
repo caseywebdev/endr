@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { transformSync } from 'esbuild';
 import { launch } from 'puppeteer';
 
 const { console, process, URL, window } = globalThis;
@@ -38,17 +39,22 @@ const ROUNDS = flag('--rounds', true) ?? 21;
 const WARMUP = flag('--warmup', true) ?? 3;
 const BASE = flag('--base');
 
-// Snapshot the baseline: HEAD's copy of src/index.js by default, or an
+// Snapshot the baseline: HEAD's copy of src/index.ts by default, or an
 // arbitrary file passed via --base for iterative candidate testing.
 const baseSource = BASE
   ? await readFile(BASE)
-  : execSync('git show HEAD:src/index.js', { cwd: root });
+  : execSync('git show HEAD:src/index.ts', { cwd: root });
 const baseLabel = BASE ? 'baseline' : 'HEAD';
-const headPath = join(root, 'bench/endr-head.js');
+const headPath = join(root, 'bench/endr-head.ts');
 await writeFile(headPath, baseSource);
 
-// Serve the repo over HTTP (ESM imports don't work over file://).
-const types = { '.js': 'text/javascript', '.html': 'text/html' };
+// Serve the repo over HTTP (ESM imports don't work over file://). TypeScript
+// sources are transpiled on the fly so the browser can load them.
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.ts': 'text/javascript'
+};
 const server = createServer(async (req, res) => {
   try {
     const file = normalize(join(root, (req.url ?? '/').split('?')[0]));
@@ -60,7 +66,11 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       'content-type': types[extname(file)] ?? 'text/plain'
     });
-    res.end(body);
+    res.end(
+      extname(file) === '.ts'
+        ? Buffer.from(transformSync(body, { loader: 'ts' }).code)
+        : body
+    );
   } catch {
     res.writeHead(404).end('not found');
   }

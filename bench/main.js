@@ -7,10 +7,10 @@
  * a single scenario run. Reported times are per-iteration averages.
  */
 
-import * as base from './endr-head.js';
+import * as base from './endr-head.ts';
 import { scenarios } from './scenarios.js';
 
-import * as workspace from '../src/index.js';
+import * as workspace from '../src/index.ts';
 
 const { performance, requestAnimationFrame, setTimeout, window } = globalThis;
 

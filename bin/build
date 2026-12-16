@@ -1,17 +1,8 @@
 #!/bin/sh -e
 
-node_modules/.bin/tsc \
-  --checkJs \
-  --declaration \
-  --emitDeclarationOnly \
-  --ignoreConfig \
-  --outDir types \
-  --rootDir src \
-  src/index.js
-
-node_modules/.bin/eslint --fix
-
-node_modules/.bin/tsc
+node_modules/.bin/oxfmt src
+node_modules/.bin/oxlint src --deny-warnings --fix
+rm -rf dist && node_modules/.bin/tsc
 
 exec node_modules/.bin/esbuild $1 \
   --bundle \

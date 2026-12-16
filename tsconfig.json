@@ -1,13 +1,15 @@
 {
   "compilerOptions": {
-    "checkJs": true,
+    "declaration": true,
     "jsx": "preserve",
     "jsxImportSource": "endr",
-    "noEmit": true
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "outDir": "dist",
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "strict": true,
+    "target": "esnext"
   },
-  "exclude": [
-    "bench",
-    "docs/dist.js",
-    "types/index.d.ts"
-  ]
+  "include": ["src"]
 }

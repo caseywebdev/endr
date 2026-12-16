@@ -1,1 +1,2 @@
-bench/endr-head.js
+/dist
+bench/endr-head.ts

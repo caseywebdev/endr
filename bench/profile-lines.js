@@ -3,16 +3,21 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
+import { transformSync } from 'esbuild';
 import { launch } from 'puppeteer';
 
 const { console, process, window } = globalThis;
 
 const root = process.cwd();
 await writeFile(
-  join(root, 'bench/endr-head.js'),
-  execSync('git show HEAD:src/index.js', { cwd: root })
+  join(root, 'bench/endr-head.ts'),
+  execSync('git show HEAD:src/index.ts', { cwd: root })
 );
-const types = { '.js': 'text/javascript', '.html': 'text/html' };
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.ts': 'text/javascript'
+};
 const server = createServer(async (req, res) => {
   try {
     const file = normalize(join(root, (req.url ?? '/').split('?')[0]));
@@ -25,7 +30,11 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       'content-type': types[extname(file)] ?? 'text/plain'
     });
-    res.end(body);
+    res.end(
+      extname(file) === '.ts'
+        ? Buffer.from(transformSync(body, { loader: 'ts' }).code)
+        : body
+    );
   } catch {
     res.writeHead(404);
     res.end();
@@ -46,12 +55,12 @@ const { profile } = await cdp.send('Profiler.stop');
 const byLine = new Map();
 for (const node of profile.nodes) {
   const { url, functionName, lineNumber } = node.callFrame;
-  if (!url.includes('src/index.js') || !functionName) continue;
+  if (!url.includes('src/index.ts') || !functionName) continue;
   const key = `${functionName}:${lineNumber + 1}`;
   byLine.set(key, (byLine.get(key) ?? 0) + node.hitCount);
 }
 const total = [...byLine.values()].reduce((a, b) => a + b, 0);
-console.log(`\nLine-level hotspots in src/index.js (${total} samples):\n`);
+console.log(`\nLine-level hotspots in src/index.ts (${total} samples):\n`);
 for (const [k, v] of [...byLine].sort((a, b) => b[1] - a[1]).slice(0, 25)) {
   console.log(`${((v / total) * 100).toFixed(1).padStart(5)}%  ${k}`);
 }
