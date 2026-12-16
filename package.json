@@ -1,13 +1,16 @@
 {
   "name": "endr",
-  "version": "0.3.7",
+  "version": "0.4.0",
   "license": "MIT",
   "author": "Casey Foster <c@sey.me>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/caseywebdev/endr.git"
   },
-  "files": ["/dist", "!/dist/test"],
+  "files": [
+    "/dist",
+    "!/dist/test"
+  ],
   "type": "module",
   "exports": {
     ".": {
