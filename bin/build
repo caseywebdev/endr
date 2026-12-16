@@ -3,12 +3,5 @@
 node_modules/.bin/oxfmt src
 node_modules/.bin/oxlint src --deny-warnings --fix
 rm -rf dist && node_modules/.bin/tsc
-
-exec node_modules/.bin/esbuild $1 \
-  --bundle \
-  --jsx-import-source=endr \
-  --jsx=automatic \
-  --loader:.js=jsx \
-  --minify \
-  --outfile=docs/dist.js \
-  docs/index.js
+node_modules/.bin/esbuild --bundle --minify --outfile=docs/dist.js \
+  dist/test/index.js

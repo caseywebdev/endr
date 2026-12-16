@@ -1,5 +1,5 @@
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  ignorePatterns: ['/dist', '/docs/dist.js', '/node_modules']
+  ignorePatterns: ['/dist', '/docs', '/node_modules']
 });

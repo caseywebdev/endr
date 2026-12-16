@@ -1,38 +1,48 @@
-/** @import {Ref} from 'endr' */
-
 import { useCallback, useEffect, useMemo, useState } from 'endr';
+import type { Ref } from 'endr';
 
 const { document, getComputedStyle, Document, ResizeObserver, window, Window } =
   globalThis;
 const { body } = document;
-const scrollingElement = /** @type {Element} */ (document.scrollingElement);
-const viewport = /** @type {VisualViewport | Window} */ (
-  window.visualViewport ?? window
-);
+const scrollingElement = document.scrollingElement as Element;
+const viewport = window.visualViewport ?? window;
+
+type Axis = 'x' | 'y';
+
+type ScrollTargetAlign = 'nearest' | 'start' | 'end' | 'center';
+
+type ScrollTarget = { align: ScrollTargetAlign; buffer: number; index: number };
+
+type ScrollTo = (target: {
+  align?: ScrollTargetAlign;
+  buffer?: number;
+  index: number;
+}) => void;
+
+type ListState = {
+  after: number;
+  before: number;
+  end: number;
+  scrollTo: ScrollTo;
+  start: number;
+};
 
 const maxSyncUpdates = 10;
-const clientSizeKeys = /** @type {const} */ ({
-  x: 'clientWidth',
-  y: 'clientHeight'
-});
-const innerSizeKeys = /** @type {const} */ ({
-  x: 'innerWidth',
-  y: 'innerHeight'
-});
-const overflowKeys = /** @type {const} */ ({ x: 'overflowX', y: 'overflowY' });
-const rectEndKeys = /** @type {const} */ ({ x: 'right', y: 'bottom' });
-const rectSizeKeys = /** @type {const} */ ({ x: 'width', y: 'height' });
-const scrollSizeKeys = /** @type {const} */ ({
-  x: 'scrollWidth',
-  y: 'scrollHeight'
-});
-const scrollStartKeys = /** @type {const} */ ({
-  x: 'scrollLeft',
-  y: 'scrollTop'
-});
+const clientSizeKeys = { x: 'clientWidth', y: 'clientHeight' } as const;
+const innerSizeKeys = { x: 'innerWidth', y: 'innerHeight' } as const;
+const overflowKeys = { x: 'overflowX', y: 'overflowY' } as const;
+const rectEndKeys = { x: 'right', y: 'bottom' } as const;
+const rectSizeKeys = { x: 'width', y: 'height' } as const;
+const scrollSizeKeys = { x: 'scrollWidth', y: 'scrollHeight' } as const;
+const scrollStartKeys = { x: 'scrollLeft', y: 'scrollTop' } as const;
 
-/** @param {{ axis: 'x' | 'y'; el: HTMLElement | null }} p0 */
-const getScrollParent = ({ axis, el }) => {
+const getScrollParent = ({
+  axis,
+  el
+}: {
+  axis: Axis;
+  el: HTMLElement | null;
+}) => {
   while ((el &&= el.parentElement) && el !== body) {
     if (el[scrollSizeKeys[axis]] <= el[clientSizeKeys[axis]]) continue;
 
@@ -43,18 +53,6 @@ const getScrollParent = ({ axis, el }) => {
   return document;
 };
 
-/** @typedef {'nearest' | 'start' | 'end' | 'center'} ScrollTargetAlign */
-
-/**
- * @param {{
- *   axis?: 'x' | 'y';
- *   containerRef: Ref<HTMLElement | null>;
- *   growBuffer?: number;
- *   length: number;
- *   minIndex?: number;
- *   shrinkBuffer?: number;
- * }} p0
- */
 export const useList = ({
   axis = 'y',
   containerRef,
@@ -62,8 +60,15 @@ export const useList = ({
   length = 0,
   minIndex = 0,
   shrinkBuffer = growBuffer + 200
+}: {
+  axis?: Axis;
+  containerRef: Ref<HTMLElement | null>;
+  growBuffer?: number;
+  length: number;
+  minIndex?: number;
+  shrinkBuffer?: number;
 }) => {
-  const update = useCallback(() => {
+  const update: () => void = useCallback(() => {
     if (internal.isRendering) return;
 
     const container = containerRef.current;
@@ -78,8 +83,8 @@ export const useList = ({
 
     const { cache, prev, scrollTarget } = internal;
     let i = state.start;
-    const sizes = [];
-    let rowStart;
+    const sizes: number[] = [];
+    let rowStart: number | undefined;
     let columns = 1;
     for (const child of container.children) {
       const rect = child.getBoundingClientRect();
@@ -123,7 +128,7 @@ export const useList = ({
     let listStart = containerRect[axis] + state.before;
     let listEnd = containerRect[rectEndKeys[axis]] - state.after;
 
-    const viewRect =
+    const viewRect = (
       scrollParent instanceof Document
         ? {
             [axis]: 0,
@@ -132,7 +137,8 @@ export const useList = ({
                 ? viewport[innerSizeKeys[axis]]
                 : viewport[rectSizeKeys[axis]]
           }
-        : scrollParent.getBoundingClientRect();
+        : scrollParent.getBoundingClientRect()
+    ) as Record<string, number>;
     const viewStart = viewRect[axis];
     const viewEnd = viewRect[rectEndKeys[axis]];
     const maxIndex = minIndex + length;
@@ -208,22 +214,14 @@ export const useList = ({
     else update();
   });
 
-  const scrollTo = useCallback(
-    /**
-     * @param {{
-     *   align?: ScrollTargetAlign;
-     *   buffer?: number;
-     *   index: number;
-     * }} scrollTarget
-     */
+  const scrollTo = useCallback<ScrollTo>(
     ({ align = 'nearest', buffer = 0, index }) => {
       internal.scrollTarget = { align, buffer, index };
       update();
     }
   );
 
-  /** @param {{ end: number; start: number }} options */
-  const clamp = ({ end, start }) => {
+  const clamp = ({ end, start }: { end: number; start: number }): ListState => {
     if (growBuffer === Infinity) {
       return {
         after: 0,
@@ -257,25 +255,14 @@ export const useList = ({
   };
 
   const internal = useMemo(() => ({
-    cache: /** @type {{ [key: number]: number }} */ ({}),
+    cache: {} as Record<number, number>,
     columns: 1,
     isRendering: false,
-    observed: /** @type {HTMLElement | null} */ (null),
+    observed: null as HTMLElement | null,
     observer: new ResizeObserver(update),
-    prev: {
-      cache: /** @type {{ [key: number]: number }} */ ({}),
-      minIndex,
-      start: minIndex
-    },
-    scrollParent: /** @type {HTMLElement | Document | null} */ (null),
-    scrollTarget:
-      /**
-       * @type {{
-       *   align: ScrollTargetAlign;
-       *   buffer: number;
-       *   index: number;
-       * } | null}
-       */ (null),
+    prev: { cache: {} as Record<number, number>, minIndex, start: minIndex },
+    scrollParent: null as HTMLElement | Document | null,
+    scrollTarget: null as ScrollTarget | null,
     syncUpdateCount: 0,
     resolve: () => {
       internal.scrollTarget = null;
@@ -283,7 +270,7 @@ export const useList = ({
     }
   }));
 
-  const [state, setState] = useState({
+  const [state, setState] = useState<ListState>({
     after: 0,
     before: 0,
     end: 0,

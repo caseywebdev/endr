@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "declaration": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "jsxImportSource": "endr",
     "module": "nodenext",
     "moduleResolution": "nodenext",

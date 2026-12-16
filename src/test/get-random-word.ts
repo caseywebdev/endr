@@ -1,4 +1,4 @@
-const words = [
+const words: string[] = [
   'anchor',
   'archway',
   'aurora',

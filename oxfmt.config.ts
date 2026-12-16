@@ -8,5 +8,5 @@ export default defineConfig({
   singleQuote: true,
   sortImports: {},
   trailingComma: 'none',
-  ignorePatterns: ['/dist', '/docs/dist.js', '/node_modules']
+  ignorePatterns: ['/dist', '/docs', '/node_modules']
 });

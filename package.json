@@ -7,9 +7,7 @@
     "type": "git",
     "url": "git+https://github.com/caseywebdev/endr.git"
   },
-  "files": [
-    "/dist"
-  ],
+  "files": ["/dist", "!/dist/test"],
   "type": "module",
   "exports": {
     ".": {
@@ -29,7 +27,6 @@
     "esbuild": "0.28",
     "oxfmt": "0.83",
     "oxlint": "1",
-    "puppeteer": "25",
     "typescript": "7"
   }
 }

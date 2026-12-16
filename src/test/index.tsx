@@ -1,5 +1,3 @@
-/** @import {Children, ParentNode} from 'endr' */
-
 import {
   Fragment,
   Try,
@@ -13,9 +11,10 @@ import {
   useRef,
   useState
 } from 'endr';
+import type { Children, ParentNode } from 'endr';
 
-import { getRandomWord } from './get-random-word.js';
-import { useList } from './use-list.js';
+import { getRandomWord } from './get-random-word.ts';
+import { useList } from './use-list.ts';
 
 const {
   clearTimeout,
@@ -30,12 +29,16 @@ const resolution = 10;
 
 const numberFormatter = new Intl.NumberFormat();
 
-/** @param {number} n */
-const getColor = n =>
+const getColor = (n: number) =>
   `rgb(${32 + ((n * 12) % 128)}, ${32 + ((n * 23) % 128)}, ${32 + ((n * 56) % 128)})`;
 
-/** @param {{ children: Children; to: ParentNode }} props */
-export const Portal = ({ children, to }) => {
+export const Portal = ({
+  children,
+  to
+}: {
+  children?: Children;
+  to: ParentNode;
+}) => {
   const render = useMemo(() => createRender(to), [to]);
 
   useEffect(() => () => render(), [render]);
@@ -43,8 +46,7 @@ export const Portal = ({ children, to }) => {
   render(<Context value={useContext(Context)}>{children}</Context>);
 };
 
-/** @param {{ children: Children }} props */
-const Flaky = ({ children }) => {
+const Flaky = ({ children }: { children?: Children }) => {
   if (Math.random() < 0.005) throw new Error('red');
 
   useEffect(() => {
@@ -65,91 +67,86 @@ const Portaled = memo(() => (
   </div>
 ));
 
-const Tile = memo(
-  /** @param {{ x: number; y: number }} props */
-  ({ x, y }) => {
-    const now = useContext(Context);
+const Tile = memo(({ x, y }: { x: number; y: number }) => {
+  const now = useContext(Context);
 
-    const activeColor = useMemo(
-      () =>
-        `rgb(${128 + ((x - y) / resolution) * 128}, ${128 + ((y - x) / resolution) * 128}, ${
-          ((x + y) / resolution / 2) * 256
-        })`
-    );
-    const timeoutRef = useRef(/** @type {number | undefined} */ (undefined));
-    const [color, setColor] = useState('black');
+  const activeColor = useMemo(
+    () =>
+      `rgb(${128 + ((x - y) / resolution) * 128}, ${128 + ((y - x) / resolution) * 128}, ${
+        ((x + y) / resolution / 2) * 256
+      })`
+  );
+  const timeoutRef = useRef<number | undefined>(undefined);
+  const [color, setColor] = useState('black');
 
-    const activate = useCallback(() => {
-      setColor(activeColor);
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => setColor('black'), 5000);
-    });
+  const activate = useCallback(() => {
+    setColor(activeColor);
+    clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => setColor('black'), 5000);
+  });
 
-    const selectLength = 1 + Math.floor(Math.random() * 10);
+  const selectLength = 1 + Math.floor(Math.random() * 10);
 
-    return (
-      <Try
-        catch={er => {
-          setColor(/** @type {Error} */ (er).message);
-          clearTimeout(timeoutRef.current);
-          timeoutRef.current = setTimeout(() => setColor('black'), 5000);
+  return (
+    <Try
+      catch={er => {
+        setColor((er as Error).message);
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => setColor('black'), 5000);
+      }}
+    >
+      <div
+        onpointerdown={activate}
+        onpointermove={activate}
+        style={{
+          alignItems: 'center',
+          backgroundColor: color,
+          borderRadius: '0.25rem',
+          display: 'flex',
+          fontSize: '0.75rem',
+          flexDirection: 'column',
+          gap: '0.25rem',
+          justifyContent: 'center',
+          minWidth: '0',
+          overflow: 'hidden',
+          padding: '0.25rem',
+          textAlign: 'center',
+          transition: color === 'black' ? 'all 5s' : ''
         }}
       >
-        <div
-          onpointerdown={activate}
-          onpointermove={activate}
-          style={{
-            alignItems: 'center',
-            backgroundColor: color,
-            borderRadius: '0.25rem',
-            display: 'flex',
-            fontSize: '0.75rem',
-            flexDirection: 'column',
-            gap: '0.25rem',
-            justifyContent: 'center',
-            minWidth: '0',
-            overflow: 'hidden',
-            padding: '0.25rem',
-            textAlign: 'center',
-            transition: color === 'black' ? 'all 5s' : ''
-          }}
+        <select
+          value={(Math.floor(Math.random() * selectLength) + 1).toString()}
         >
-          <select
-            value={(Math.floor(Math.random() * selectLength) + 1).toString()}
-          >
-            {Array.from({ length: selectLength }, (_, i) => (
-              <option key={i} value={(i + 1).toString()}>
-                {i + 1}
-              </option>
-            ))}
-          </select>
-          {color === 'red' ? (
-            'Fake Render Error'
-          ) : color === 'blue' ? (
-            'Fake After Effect Error'
-          ) : color === 'yellow' ? (
-            'Fake Before Effect Error'
-          ) : (
-            <Flaky>{now}</Flaky>
-          )}
-          {x === 0 && y === 0 && !!(now % 5) && (
-            <Portal
-              to={/** @type {Element} */ (document.getElementById('portal'))}
-            >
-              <Portaled />
-            </Portal>
-          )}
-        </div>
-      </Try>
-    );
-  }
-);
+          {Array.from({ length: selectLength }, (_, i) => (
+            <option key={i} value={(i + 1).toString()}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+        {color === 'red' ? (
+          'Fake Render Error'
+        ) : color === 'blue' ? (
+          'Fake After Effect Error'
+        ) : color === 'yellow' ? (
+          'Fake Before Effect Error'
+        ) : (
+          <Flaky>{now}</Flaky>
+        )}
+        {x === 0 && y === 0 && !!(now % 5) && (
+          <Portal to={document.getElementById('portal') as Element}>
+            <Portaled />
+          </Portal>
+        )}
+      </div>
+    </Try>
+  );
+});
 
 const boxN = Math.ceil(Math.sqrt(1_000_000_000));
 const checkboxSize = 50;
 
 const Checkboxes = () => {
-  const elRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const elRef = useRef<HTMLDivElement | null>(null);
   const [{ xOffset, yOffset, xSize, ySize }, setPositions] = useState({
     xOffset: 0,
     yOffset: 0,
@@ -230,7 +227,7 @@ const Checkboxes = () => {
                   oninput={e =>
                     setCheckedXY(checkedXY => {
                       const next = new Set(checkedXY);
-                      if (/** @type {HTMLInputElement} */ (e.target).checked) {
+                      if ((e.target as HTMLInputElement).checked) {
                         next.add(`${xOffset + x},${yOffset + y}`);
                       } else {
                         next.delete(`${xOffset + x},${yOffset + y}`);
@@ -249,8 +246,11 @@ const Checkboxes = () => {
 };
 
 const ListItem = memo(
-  /** @param {{ item: { color: string; name: string; words: string[] } }} props */
-  ({ item: { color, name, words } }) => (
+  ({
+    item: { color, name, words }
+  }: {
+    item: { color: string; name: string; words: string[] };
+  }) => (
     <div
       style={{
         borderTop: '10px solid #000',
@@ -310,7 +310,7 @@ const Root = () => {
     );
   }, [query]);
 
-  const containerRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const { start, end, before, after } = useList({
     containerRef,
     length: items.length
@@ -386,9 +386,7 @@ const Root = () => {
             placeholder='Search'
             type='search'
             value={query}
-            oninput={e =>
-              setQuery(/** @type {HTMLInputElement} */ (e.target).value)
-            }
+            oninput={e => setQuery((e.target as HTMLInputElement).value)}
             style={{ borderRadius: '0.25rem', border: '0', padding: '0.5rem' }}
           />
         </div>
@@ -442,8 +440,6 @@ const Root = () => {
 };
 
 const render = createRender(
-  /** @type {Element} */ (document.getElementById('root')).attachShadow({
-    mode: 'open'
-  })
+  document.getElementById('root')!.attachShadow({ mode: 'open' })
 );
 render(<Root />);
