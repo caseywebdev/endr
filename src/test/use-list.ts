@@ -1,5 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'endr';
-import type { Ref } from 'endr';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type Ref
+} from '../index.ts';
 
 const { document, getComputedStyle, Document, ResizeObserver, window, Window } =
   globalThis;

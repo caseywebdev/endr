@@ -1,22 +1,5 @@
 #!/bin/sh -e
 
 echo 'http://localhost:8000/docs/index.html'
-
-# Rebuild /dist on change; esbuild re-bundles /docs/dist.js whenever tsc
-# rewrites its inputs.
-node_modules/.bin/tsc --watch --preserveWatchOutput &
-
-build_pid=$!
-
-node_modules/.bin/esbuild \
-  --bundle \
-  --minify \
-  --outfile=docs/dist.js \
-  --watch=forever \
-  dist/test/index.js &
-
-bundle_pid=$!
-
+node_modules/.bin/watchy -w 'src/**' -- bin/build &
 python3 -m http.server
-
-kill $build_pid $bundle_pid

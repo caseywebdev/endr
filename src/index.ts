@@ -242,7 +242,14 @@ export type SimpleProps<T> = {
       | undefined
       ? K
       : never
-  ]?: T[K] | null;
+  ]?:
+    | (NonNullable<T[K]> extends (
+        this: GlobalEventHandlers,
+        event: infer E
+      ) => any
+        ? (event: E & { currentTarget: T }) => any
+        : T[K])
+    | null;
 };
 
 export type ElementProps<

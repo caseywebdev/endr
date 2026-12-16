@@ -11,8 +11,8 @@ import {
   useRef,
   useState
 } from 'endr';
-import type { Children, ParentNode } from 'endr';
 
+import type { Children, ParentNode } from '../index.ts';
 import { getRandomWord } from './get-random-word.ts';
 import { useList } from './use-list.ts';
 
@@ -133,7 +133,7 @@ const Tile = memo(({ x, y }: { x: number; y: number }) => {
           <Flaky>{now}</Flaky>
         )}
         {x === 0 && y === 0 && !!(now % 5) && (
-          <Portal to={document.getElementById('portal') as Element}>
+          <Portal to={document.getElementById('portal')!}>
             <Portaled />
           </Portal>
         )}
@@ -210,7 +210,7 @@ const Checkboxes = () => {
           }}
         >
           {Array.from({ length: ySize }, (_, y) => (
-            <div key={y.toString()}>
+            <div key={y}>
               {Array.from({ length: xSize }, (_, x) => (
                 <input
                   style={{
@@ -221,13 +221,13 @@ const Checkboxes = () => {
                     height: `${checkboxSize}px`,
                     verticalAlign: 'bottom'
                   }}
-                  key={x.toString()}
+                  key={x}
                   type='checkbox'
                   checked={checkedXY.has(`${xOffset + x},${yOffset + y}`)}
                   oninput={e =>
                     setCheckedXY(checkedXY => {
                       const next = new Set(checkedXY);
-                      if ((e.target as HTMLInputElement).checked) {
+                      if (e.currentTarget.checked) {
                         next.add(`${xOffset + x},${yOffset + y}`);
                       } else {
                         next.delete(`${xOffset + x},${yOffset + y}`);
@@ -386,7 +386,7 @@ const Root = () => {
             placeholder='Search'
             type='search'
             value={query}
-            oninput={e => setQuery((e.target as HTMLInputElement).value)}
+            oninput={e => setQuery(e.currentTarget.value)}
             style={{ borderRadius: '0.25rem', border: '0', padding: '0.5rem' }}
           />
         </div>

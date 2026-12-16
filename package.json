@@ -27,6 +27,7 @@
     "esbuild": "0.28",
     "oxfmt": "0.83",
     "oxlint": "1",
-    "typescript": "7"
+    "typescript": "7",
+    "watchy": "0.12"
   }
 }
