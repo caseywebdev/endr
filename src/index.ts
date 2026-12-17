@@ -247,7 +247,7 @@ export type SimpleProps<T> = {
         this: GlobalEventHandlers,
         event: infer E
       ) => any
-        ? (event: E & { currentTarget: T }) => any
+        ? (event: E & { currentTarget: T; target: Element }) => any
         : T[K])
     | null;
 };
